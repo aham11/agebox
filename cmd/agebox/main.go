@@ -46,6 +46,18 @@ func run(args []string) error {
 		outputPath := inputPath + ".age"
 		fmt.Println("writing encrypted file:", outputPath)
 		return crypto.EncryptFile(inputPath, outputPath, publicKey)
+	case "decrypt":
+		if len(args) != 5 {
+			return fmt.Errorf("error: agebox decrypt <file.age> --identity <key.txt>")
+		}
+		if args[3] != "--identity" {
+			return fmt.Errorf("missing --identity flag")
+		}
+		inputPath := args[2]
+		outputPath := inputPath + ".decrypted"
+		identityPath := args[4]
+		fmt.Println("writing decrypted file:", outputPath)
+		return crypto.DecryptFile(inputPath, outputPath, identityPath)
 	default:
 		return fmt.Errorf("unkown command: %s", args[1])
 	}
