@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/aham11/agebox/internal/contacts"
+	"github.com/aham11/agebox/internal/crypto"
 )
 
 func run(args []string) error {
@@ -30,7 +31,21 @@ func run(args []string) error {
 		}
 		fmt.Println(key)
 		return nil
-
+	case "encrypt":
+		if len(args) != 5 {
+			return fmt.Errorf("usage:agebox encrypt <file> --to <name>")
+		}
+		if args[3] != "--to" {
+			return fmt.Errorf("missing --to flag")
+		}
+		publicKey, err := store.Get(args[4])
+		if err != nil {
+			return err
+		}
+		inputPath := args[2]
+		outputPath := inputPath + ".age"
+		fmt.Println("writing encrypted file:", outputPath)
+		return crypto.EncryptFile(inputPath, outputPath, publicKey)
 	default:
 		return fmt.Errorf("unkown command: %s", args[1])
 	}
