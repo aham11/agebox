@@ -10,8 +10,7 @@ import (
 )
 
 func parseIdentity(data []byte) (*age.X25519Identity, error) {
-	lines := strings.Split(string(data), "\n")
-	for _, line := range lines {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		line = strings.TrimSpace(line)
 		if strings.HasPrefix(line, "AGE-SECRET-KEY-") {
 			return age.ParseX25519Identity(line)

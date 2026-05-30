@@ -10,26 +10,30 @@ type Store struct {
 }
 
 func (s Store) load() (map[string]string, error) {
-	data, err := os.ReadFile(s.Path)
+	file, err := os.Open(s.Path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return map[string]string{}, nil
 		}
 		return nil, err
 	}
+	defer file.Close()
 	var contacts map[string]string
-	if err := json.Unmarshal(data, &contacts); err != nil {
+	if err := json.NewDecoder(file).Decode(&contacts); err != nil {
 		return nil, err
 	}
 	return contacts, nil
 }
 
 func (s Store) save(contacts map[string]string) error {
-	data, err := json.MarshalIndent(contacts, "", "  ")
+	file, err := os.Create(s.Path)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.Path, data, 0644)
+	defer file.Close()
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", " ")
+	return encoder.Encode(contacts)
 }
 func (s Store) Add(name, publickey string) error {
 	contacts, err := s.load()
